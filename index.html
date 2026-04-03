@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAKSHAK Lite — AI Emergency Response</title>
+  <link rel="stylesheet" href="style.css" />
+  <!--
+    RAKSHAK Lite — AI-Powered Emergency Response System for Rural India
+    Hackathon Entry | Offline-First | AI Decision Engine | Real-time Dashboard
+  -->
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       HEADER — Controls, network status, branding
+  ════════════════════════════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-logo">🛡️</div>
+      <div>
+        <div class="brand-name">RAKSHAK LITE</div>
+        <div class="brand-tagline">AI Emergency Response · Rural India</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span id="network-badge" class="network-badge online">📡 ONLINE</span>
+
+      <button id="btn-simulate" class="btn btn-primary">
+        🆘 Simulate Emergency
+      </button>
+
+      <button id="btn-demo" class="btn btn-warning">
+        🎬 Run Demo
+      </button>
+
+      <button id="btn-stress" class="btn btn-ghost">
+        🔥 Stress Test
+      </button>
+
+      <button id="btn-toggle-network" class="btn btn-network btn-danger">
+        ⚡ Go Offline
+      </button>
+
+      <span id="queue-count" class="queue-badge" style="display:none">0</span>
+
+      <button id="btn-reset" class="btn btn-ghost">
+        ↺ Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       METRICS BAR — Impact comparison: AI vs Naive
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div class="main-layout">
+    <div class="metrics-bar">
+
+      <div class="metric-card">
+        <div class="metric-label">⏱️ Total Time Saved</div>
+        <div class="metric-value green" id="metric-time-saved">0 min</div>
+        <div class="metric-compare">AI vs naive allocation</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">🧠 AI Decisions</div>
+        <div class="metric-value violet" id="metric-ai-decisions">0</div>
+        <div class="metric-compare">resource assignments</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">🚑 AI Response Avg</div>
+        <div class="metric-value green" id="metric-ai-response">-- min</div>
+        <div class="metric-compare">optimized routing</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">📍 Naive Response Avg</div>
+        <div class="metric-value red" id="metric-naive-response">-- min</div>
+        <div class="metric-compare">nearest-only method</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">📊 AI Efficiency Score</div>
+        <div class="metric-value amber" id="metric-efficiency">--%</div>
+        <div class="efficiency-bar"><div class="efficiency-bar-fill" id="efficiency-bar-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">🔴 Active Emergencies</div>
+        <div class="metric-value red" id="metric-active">0</div>
+        <div class="metric-compare">in progress</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">✅ Resolved</div>
+        <div class="metric-value green" id="metric-resolved">0</div>
+        <div class="metric-compare">completed responses</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">🚑 Ambulances Free</div>
+        <div class="metric-value blue" id="metric-ambulances">6/6</div>
+        <div class="metric-compare">available units</div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         LEFT SIDEBAR — Resources (ambulances, hospitals, police)
+    ════════════════════════════════════════════════════════════════════ -->
+    <aside class="sidebar-left">
+
+      <div class="panel-section">
+        <div class="panel-header">
+          <span class="dot"></span>
+          AMBULANCES
+        </div>
+        <div class="panel-body" id="resource-ambulances">
+          <!-- Populated by ui.js -->
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-header">
+          <span class="dot" style="background:var(--cyan)"></span>
+          HOSPITALS
+        </div>
+        <div class="panel-body" id="resource-hospitals">
+          <!-- Populated by ui.js -->
+        </div>
+      </div>
+
+      <div class="panel-section" style="border-bottom:none">
+        <div class="panel-header">
+          <span class="dot" style="background:var(--blue)"></span>
+          POLICE UNITS
+        </div>
+        <div class="panel-body" id="resource-police">
+          <!-- Populated by ui.js -->
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         CENTER — Grid map + Emergency feed + Assignment log
+    ════════════════════════════════════════════════════════════════════ -->
+    <main class="center-panel">
+
+      <!-- District Grid Map -->
+      <div class="map-section">
+        <div class="map-title">
+          🗺️ DISTRICT GRID MAP
+          <span class="map-subtitle">10×10 · Each cell ≈ 2km²</span>
+        </div>
+        <div id="map-grid">
+          <!-- 10x10 grid populated by ui.js -->
+        </div>
+        <div class="map-legend">
+          <div class="legend-item">🏥 Hospital</div>
+          <div class="legend-item">🚑 Ambulance</div>
+          <div class="legend-item">🚔 Police Unit</div>
+          <div class="legend-item">🆘 Active Emergency</div>
+        </div>
+      </div>
+
+      <!-- Tab panels: Emergency Feed + Assignment Log -->
+      <div class="tab-header">
+        <button class="tab-btn active" onclick="switchTab('feed', this)">🆘 EMERGENCY FEED</button>
+        <button class="tab-btn" onclick="switchTab('log', this)">📋 ASSIGNMENT LOG</button>
+      </div>
+
+      <div id="tab-feed" class="tab-content active scrollable">
+        <div id="emergency-feed">
+          <div class="ai-placeholder">Press "Simulate Emergency" or "Run Demo" to begin.</div>
+        </div>
+      </div>
+
+      <div id="tab-log" class="tab-content scrollable">
+        <div id="assignment-log">
+          <div class="ai-placeholder">Assignment history will appear here after AI decisions are made.</div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         RIGHT SIDEBAR — AI Reasoning Panel
+    ════════════════════════════════════════════════════════════════════ -->
+    <aside class="sidebar-right">
+
+      <div class="panel-header" style="background:rgba(167,139,250,0.08); border-bottom-color: var(--violet);">
+        <span class="dot" style="background:var(--violet)"></span>
+        AI DECISION ENGINE
+      </div>
+
+      <div class="panel-body scrollable" id="ai-panel-content">
+        <div class="ai-placeholder">🧠 Waiting for first emergency...</div>
+      </div>
+
+    </aside>
+
+  </div><!-- /main-layout -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TOAST NOTIFICATION CONTAINER
+  ════════════════════════════════════════════════════════════════════════ -->
+  <div id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SCRIPTS — Load order matters: data → ai → engine → simulation → ui
+  ════════════════════════════════════════════════════════════════════════ -->
+  <script src="js/data.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/ui.js"></script>
+
+  <script>
+    // ── Bootstrap ───────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      RakshakEngine.init();
+      RakshakUI.init();
+    });
+
+    // ── Tab switching ────────────────────────────────────────────────────────
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+
+</body>
+</html>
